@@ -6,6 +6,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   linux-x86_64:
+    if: github.repository_owner == 'LMMS'
     name: linux-x86_64
     runs-on: ubuntu-22.04
     env:
@@ -98,6 +99,7 @@ jobs:
         env:
           CCACHE_MAXSIZE: 500M
   linux-arm64:
+    if: github.repository_owner == 'LMMS'
     name: linux-arm64
     runs-on: ubuntu-24.04-arm
     env:
@@ -181,6 +183,7 @@ jobs:
         env:
           CCACHE_MAXSIZE: 500M
   macos:
+    if: github.repository_owner == 'LMMS'
     strategy:
       fail-fast: false
       matrix:
@@ -286,6 +289,7 @@ jobs:
           key: "homebrew-${{ matrix.arch }}\
             -${{ hashFiles('Brewfile.lock.json') }}"
   mingw:
+    if: github.repository_owner == 'LMMS'
     name: mingw64
     runs-on: ubuntu-24.04
     env:
@@ -362,6 +366,7 @@ jobs:
         env:
           CCACHE_MAXSIZE: 500M
   msvc:
+    if: github.repository_owner == 'LMMS'
     name: msvc-x64
     runs-on: windows-2025-vs2026
     env:
@@ -449,6 +454,7 @@ jobs:
         env:
           CCACHE_MAXSIZE: 500MB
   msys2:
+    if: github.repository_owner == 'LMMS'
     name: windows-arm64
     runs-on: windows-11-arm
     defaults:

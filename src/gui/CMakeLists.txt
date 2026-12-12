@@ -4,6 +4,8 @@ SET(LMMS_SRCS
 	gui/AudioAlsaSetupWidget.cpp
 	gui/AudioDeviceSetupWidget.cpp
 	gui/AutomatableModelView.cpp
+	gui/ClaudePanel.cpp
+	gui/ClaudeTools.cpp
 	gui/ControlLayout.cpp
 	gui/ControllerDialog.cpp
 	gui/ControllerRackView.cpp

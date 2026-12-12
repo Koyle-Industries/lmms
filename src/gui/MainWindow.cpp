@@ -36,6 +36,7 @@
 #include <QSplitter>
 
 #include "AboutDialog.h"
+#include "ClaudePanel.h"
 #include "AutomationEditor.h"
 #include "ControllerRackView.h"
 #include "DeprecationHelper.h"
@@ -203,6 +204,18 @@ MainWindow::MainWindow() :
 	vbox->addWidget( m_toolBar );
 	vbox->addWidget( w );
 	setCentralWidget( main_widget );
+
+	// Claude assistant panel, docked on the right
+	m_claudePanel = new ClaudePanel(this);
+	addDockWidget(Qt::RightDockWidgetArea, m_claudePanel);
+	m_claudePanel->setVisible(confMgr->value("claude", "visible", "1").toInt() != 0);
+	connect(m_claudePanel, &QDockWidget::visibilityChanged, this, [this](bool) {
+		// Only remember the choice while the main window is up (not when it closes)
+		if (isVisible())
+		{
+			ConfigManager::inst()->setValue("claude", "visible", m_claudePanel->isHidden() ? "0" : "1");
+		}
+	});
 
 	m_updateTimer.start( 1000 / 60, this );  // 60 fps
 
@@ -465,6 +478,14 @@ void MainWindow::finalize()
 	m_toolBarLayout->addWidget( mixer_window, 1, 5 );
 	m_toolBarLayout->addWidget( controllers_window, 1, 6 );
 	m_toolBarLayout->addWidget( project_notes_window, 1, 7 );
+
+	auto claude_window = new QToolButton(m_toolBar);
+	claude_window->setText(tr("Claude"));
+	claude_window->setToolTip(tr("Show/hide the Claude assistant") + " (Ctrl+L)");
+	claude_window->setAutoRaise(true);
+	claude_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_L));
+	connect(claude_window, &QToolButton::clicked, this, &MainWindow::toggleClaudePanel);
+	m_toolBarLayout->addWidget( claude_window, 1, 8 );
 	m_toolBarLayout->setColumnStretch( 100, 1 );
 
 	// setup-dialog opened before?
@@ -1053,6 +1074,15 @@ void MainWindow::toggleMicrotunerWin()
 
 
 
+void MainWindow::toggleClaudePanel()
+{
+	m_claudePanel->setVisible(m_claudePanel->isHidden());
+	if (m_claudePanel->isVisible()) { m_claudePanel->raise(); }
+}
+
+
+
+
 void MainWindow::updateViewMenu()
 {
 	m_viewMenu->clear();
@@ -1087,6 +1117,10 @@ void MainWindow::updateViewMenu()
 	m_viewMenu->addAction(embed::getIconPixmap( "project_notes" ),
 			      tr( "Project Notes" ) + "\tCtrl+7",
 			      this, SLOT(toggleProjectNotesWin())
+		);
+
+	m_viewMenu->addAction(tr( "Claude Assistant" ) + "\tCtrl+L",
+			      this, SLOT(toggleClaudePanel())
 		);
 
 	m_viewMenu->addSeparator();

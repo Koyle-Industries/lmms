@@ -67,6 +67,12 @@ public:
 
 	void clear();
 
+	//! Read-only access to the effects in this chain, in processing order
+	const std::vector<Effect*>& effects() const
+	{
+		return m_effects;
+	}
+
 
 private:
 	using EffectList = std::vector<Effect*>;

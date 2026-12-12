@@ -43,6 +43,7 @@ namespace lmms
 namespace gui
 {
 
+class ClaudePanel;
 class PluginView;
 class SubWindow;
 class ToolButton;
@@ -160,6 +161,7 @@ public slots:
 	void togglePatternEditorWin(bool forceShow = false);
 	void toggleSongEditorWin();
 	void toggleProjectNotesWin();
+	void toggleClaudePanel();
 	void toggleMicrotunerWin();
 	void toggleMixerWin();
 	void togglePianoRollWin();
@@ -243,6 +245,7 @@ private:
 	friend class GuiApplication;
 
 	QMenu * m_viewMenu;
+	ClaudePanel* m_claudePanel = nullptr;
 
 	ToolButton * m_metronomeToggle;
 
