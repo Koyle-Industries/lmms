@@ -22,6 +22,7 @@
 
 #include "ClaudeTools.h"
 
+#include <QApplication>
 #include <QBuffer>
 #include <QDir>
 #include <QDirIterator>
@@ -45,6 +46,7 @@
 #include "DataFile.h"
 #include "Effect.h"
 #include "EffectChain.h"
+#include "EffectRackView.h"
 #include "Engine.h"
 #include "GuiApplication.h"
 #include "Instrument.h"
@@ -317,6 +319,17 @@ QJsonArray effectNames(EffectChain* chain)
 	if (!chain) { return names; }
 	for (Effect* e : chain->effects()) { names.append(e->displayName()); }
 	return names;
+}
+
+//! Effect racks on screen don't watch their chain for changes, so refresh them by hand.
+//! Their update() also deletes views of effects that are no longer in the chain.
+void refreshEffectRacks(EffectChain* chain)
+{
+	for (QWidget* w : QApplication::allWidgets())
+	{
+		auto rack = dynamic_cast<EffectRackView*>(w);
+		if (rack && rack->model() == chain) { QMetaObject::invokeMethod(rack, "update"); }
+	}
 }
 
 Effect* effectAt(EffectChain* chain, int index)
@@ -1050,6 +1063,7 @@ ClaudeTools::Result toolAddEffect(const QJsonObject& in)
 	Effect* fx = Effect::instantiate(desc->name, chain, &key);
 	if (!fx) { throw ToolError{QString("LMMS couldn't load the effect \"%1\".").arg(name)}; }
 	chain->appendEffect(fx);
+	refreshEffectRacks(chain);
 	song()->setModified();
 	return textResult(QString("Added %1 to %2 as effect %3. Use get_parameters to adjust it.")
 		.arg(fx->displayName(), label).arg(chain->effects().size() - 1),
@@ -1063,6 +1077,7 @@ ClaudeTools::Result toolRemoveEffect(const QJsonObject& in)
 	Effect* fx = effectAt(chain, requireInt(in, "effect_index"));
 	const QString name = fx->displayName();
 	chain->removeEffect(fx);
+	refreshEffectRacks(chain); // removes the on-screen view before the effect itself goes
 	fx->deleteLater();
 	song()->setModified();
 	return textResult(QString("Removed %1 from %2.").arg(name, label), QString("Removed %1 from %2").arg(name, label));
