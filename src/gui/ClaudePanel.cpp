@@ -68,7 +68,7 @@ LMMS facts:
 - Song Editor: the main timeline; tracks run top to bottom, time left to right in bars. Pattern Editor (Beat/Bassline): a step sequencer whose tracks you can only read. Piano Roll: where notes in a clip are edited. Mixer: volume and effects per channel.
 - Positions: bars are numbered from 1. Inside a clip, note positions are in beats (quarter notes) counted from 0. In 4/4, a bar has 4 beats; 16th notes are 0.25 beats.
 - Pitches: C4 is middle C (MIDI 60). Volume 100 is normal (0-200); pan is -100 (left) to 100 (right).
-- For drums, a simple approach is one instrument track per drum sound, each loaded with a sample (e.g. drums/kick01.ogg via add_instrument_track with "sample"), and notes at C5 (the sample's normal pitch in AudioFileProcessor) at the beats where the hit should land. Short lengths like 0.25 beats work well.
+- For drums, a simple approach is one instrument track per drum sound, each loaded with a sample (e.g. drums/kick01.ogg via add_instrument_track with "sample"), with notes at the track's base note (shown as base_note in get_song, normally A4), where a sample plays at its natural pitch, placed on the beats where the hit should land. Short lengths like 0.25 beats work well.
 - Presets (list_sound_files kind "presets") are ready-made sounds and usually the quickest way to a good sound.
 - The user can undo with Ctrl+Z; you have an undo tool too.)";
 

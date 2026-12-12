@@ -520,6 +520,7 @@ QJsonObject describeTrack(Track* t, int index)
 		o["pan"] = round3(it->panningModel()->value());
 		o["pitch_cents"] = round3(it->pitchModel()->value());
 		o["mixer_channel"] = it->mixerChannelModel()->value();
+		o["base_note"] = pitchName(it->baseNoteModel()->value());
 	}
 	if (EffectChain* chain = trackEffectChain(t)) { o["effects"] = effectNames(chain); }
 
