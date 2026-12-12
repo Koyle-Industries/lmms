@@ -411,6 +411,24 @@ QString loadSound(InstrumentTrack* it, const QJsonObject& in)
 	if (has(in, "preset"))
 	{
 		const QString file = resolveSoundFile("presets", requireString(in, "preset"));
+		const QString ext = QFileInfo(file).suffix().toLower();
+		if (ext != "xpf")
+		{
+			// Other preset formats (ZynAddSubFX .xiz, SoundFonts, ...) are opened by the
+			// instrument that understands them, like dropping the file on a track does
+			PluginFactory::PluginInfoAndKey piak = getPluginFactory()->pluginSupportingExtension(ext);
+			if (piak.isNull())
+			{
+				throw ToolError{QString("No installed instrument can open .%1 files.").arg(ext)};
+			}
+			Engine::audioEngine()->requestChangeInModel();
+			Instrument* inst = it->loadInstrument(piak.info.name(), &piak.key);
+			if (inst) { inst->loadFile(file); }
+			Engine::audioEngine()->doneChangeInModel();
+			if (!inst) { throw ToolError{QString("LMMS couldn't load the instrument for \"%1\".").arg(file)}; }
+			it->setName(QFileInfo(file).completeBaseName());
+			return "preset " + QFileInfo(file).completeBaseName();
+		}
 		DataFile dataFile(file);
 		if (dataFile.head().isNull() && dataFile.content().isNull())
 		{
